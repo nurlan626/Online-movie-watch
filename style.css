@@ -21,12 +21,15 @@ h1 {
     font-size: 40px;
 }
 
-.movies {
+main {
     max-width: 1400px;
     margin: 40px auto;
     padding: 0 20px;
+}
+
+.movies {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
     gap: 25px;
 }
 
@@ -75,4 +78,57 @@ h1 {
 
 .movie:hover span {
     background-color: #b20710;
+}
+
+.filters {
+    border: 0;
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    min-width: 0;
+}
+
+.filters legend {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.filters label {
+    display: grid;
+    gap: 8px;
+    flex: 1 1 140px;
+    min-width: 0;
+    color: #ccc;
+}
+
+.filters label:first-of-type,
+.filters label:last-of-type {
+    flex-basis: 230px;
+}
+
+.filters :is(input, select, button) {
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    background: #252525;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 6px;
+    font: inherit;
+    color-scheme: dark;
+}
+
+.filters :is(select, button) {
+    cursor: pointer;
+}
+
+.filters button:hover {
+    background: #444;
+}
+
+#results {
+    margin: 20px 0;
+    color: #ccc;
 }

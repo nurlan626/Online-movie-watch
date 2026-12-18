@@ -13,6 +13,29 @@
     </header>
 
     <main>
+        <fieldset class="filters" disabled>
+            <legend>Фильтры и сортировка</legend>
+            <label>Название
+                <input id="search" type="search" placeholder="Найти фильм">
+            </label>
+            <label>Год
+                <select id="year"><option value="">Все годы</option></select>
+            </label>
+            <label>Качество
+                <select id="quality"><option value="">Любое</option></select>
+            </label>
+            <label>Сортировка
+                <select id="sort">
+                    <option value="new">Сначала новые</option>
+                    <option value="old">Сначала старые</option>
+                    <option value="az">По названию А–Я</option>
+                    <option value="za">По названию Я–А</option>
+                    <option value="downloads">Больше скачиваний</option>
+                </select>
+            </label>
+            <button type="button">Сбросить</button>
+        </fieldset>
+        <p id="results" role="status">Загружаем фильмы…</p>
         <div class="movies"></div>
     </main>
 
