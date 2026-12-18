@@ -1,0 +1,38 @@
+main {
+    max-width: 1000px;
+    margin: 32px auto;
+    padding: 0 20px;
+}
+
+a { color: white; }
+article:not([hidden]) {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+img {
+    width: 25%;
+    border-radius: 12px;
+}
+
+section { overflow-wrap: anywhere; }
+h1 { font-size: clamp(26px, 5vw, 40px); }
+p { margin-top: 16px; line-height: 1.6; }
+#date { color: #b5b5b5; }
+#description { white-space: pre-line; }
+
+iframe {
+    display: block;
+    margin: 32px 0 16px;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: black;
+    border: 0;
+    border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+    article:not([hidden]) { flex-direction: column; }
+    img { width: 45%; }
+}

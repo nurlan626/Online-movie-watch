@@ -44,25 +44,24 @@ function renderMovies(movies) {
     moviesContainer.innerHTML = "";
 
     movies.forEach(movie => {
-        const card = document.createElement("article");
+        const card = document.createElement("a");
         card.classList.add("movie");
+        card.href = `pages/movie/index.html?id=${encodeURIComponent(movie.identifier)}`;
 
         const image = document.createElement("img");
         image.src = `https://archive.org/services/img/${movie.identifier}`;
-        image.alt = movie.title;
+        image.alt = "";
 
         const title = document.createElement("h2");
         title.textContent = movie.title;
 
         const year = document.createElement("p");
-        year.textContent = `Год: ${movie.year}`;
+        year.textContent = movie.year ? `Год: ${movie.year}` : "";
 
-        const link = document.createElement("a");
-        link.href = `https://archive.org/embed/${movie.identifier}`;
-        link.textContent = "Смотреть фильм";
-        link.target = "_blank";
+        const label = document.createElement("span");
+        label.textContent = "Смотреть фильм";
 
-        card.append(image, title, year, link);
+        card.append(image, title, year, label);
 
         moviesContainer.appendChild(card);
     });

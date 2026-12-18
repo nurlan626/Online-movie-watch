@@ -31,6 +31,8 @@ h1 {
 }
 
 .movie {
+    color: inherit;
+    text-decoration: none;
     background-color: #252525;
     border-radius: 12px;
     overflow: hidden;
@@ -59,7 +61,7 @@ h1 {
     margin: 0 15px 20px;
 }
 
-.movie a {
+.movie span {
     display: block;
     background-color: #e50914;
     color: white;
@@ -71,6 +73,6 @@ h1 {
     transition: 0.3s;
 }
 
-.movie a:hover {
+.movie:hover span {
     background-color: #b20710;
 }

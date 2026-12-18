@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фильм | Online Cinema</title>
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header><a href="../../index.html">← Все фильмы</a></header>
+    <main>
+        <p id="status" role="status">Загружаем фильм…</p>
+        <article hidden>
+            <img alt="">
+            <section>
+                <h1></h1>
+                <p id="date"></p>
+                <p id="description"></p>
+            </section>
+        </article>
+        <div id="player" hidden>
+            <iframe title="Видеоплеер" allowfullscreen></iframe>
+            <a target="_blank" rel="noopener">Открыть на Internet Archive ↗</a>
+        </div>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
