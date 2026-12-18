@@ -168,7 +168,20 @@ async function loadPage(number, signal) {
     return docs.slice(start, start + pageSize);
 }
 
+const pageStatus = document.querySelector("#page-status");
+
+function setPageLoading(number) {
+    const loading = Boolean(number);
+    moviesContainer.classList.toggle("loading", loading);
+    pagination.querySelectorAll("button, input").forEach(control => {
+        control.disabled = loading;
+    });
+    pageStatus.textContent = loading ? `Загружаем страницу ${number}…` : "";
+    if (loading) pageInput.value = number;
+}
+
 function updatePagination() {
+    setPageLoading(null);
     const pages = Math.ceil(total / pageSize);
     pagination.hidden = pages <= 1;
     previous.disabled = page <= 1;
@@ -184,11 +197,10 @@ async function showPage(number) {
     const { signal } = activeRequest;
     const requestQuery = buildQuery();
     const order = sortSelect.value;
-    pagination.hidden = true;
+    setPageLoading(number);
     retry.hidden = true;
-    moviesContainer.replaceChildren();
     results.textContent = `Загружаем страницу ${number}…`;
-    if (number !== page) results.scrollIntoView();
+
 
     try {
         const visible = await loadPage(number, signal);
@@ -199,9 +211,11 @@ async function showPage(number) {
 
         const start = (number - 1) * pageSize;
 
+        const changed = page !== number;
         page = number;
         renderedUrl = buildMoviesUrl(1).href;
         renderMovies(visible);
+        if (changed) results.scrollIntoView();
         updatePagination();
         results.textContent = total
             ? `Страница ${number} · Фильмы ${start + 1}–${start + visible.length} из ${total}`
@@ -210,6 +224,7 @@ async function showPage(number) {
         if (signal.aborted) return;
         console.error(error);
         updatePagination();
+        pageStatus.textContent = `Страница ${number} не загрузилась. Попробуйте ещё раз.`;
         pageInput.value = number;
         results.textContent = `Не удалось загрузить страницу ${number}.`;
         retry.hidden = false;

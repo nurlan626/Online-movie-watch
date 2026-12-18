@@ -182,3 +182,16 @@ main {
 @media (max-width: 640px) {
     #jump { order: -1; width: 100%; }
 }
+
+.movies.loading {
+    opacity: 0.5;
+}
+
+#page-status:not(:empty) {
+    flex-basis: 100%;
+    color: #ddd;
+}
+
+#page-status:empty {
+    display: none;
+}
