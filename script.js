@@ -25,6 +25,7 @@ const jump = document.querySelector("#jump");
 const pageInput = document.querySelector("#page");
 const pageLimit = 10000;
 let fullResults = null;
+let datedCount = null;
 
 for (let year = new Date().getFullYear(); year >= 1888; year--) {
     yearSelect.add(new Option(year, year));
@@ -81,6 +82,7 @@ function resetFilters() {
 function reloadCatalog() {
     clearTimeout(searchTimer);
     fullResults = null;
+    datedCount = null;
     total = 0;
     page = 1;
     pagination.hidden = true;
@@ -96,25 +98,73 @@ function scheduleSearch() {
     searchTimer = setTimeout(reloadCatalog, 350);
 }
 
+async function fetchResults(url, signal) {
+    const response = await fetch(url, { signal, cache: "no-store" });
+    if (!response.ok) throw new Error(response.status);
+    const data = await response.json();
+    signal.throwIfAborted();
+    const result = data.response;
+    if (!Array.isArray(result?.docs) || !Number.isInteger(result.numFound)) {
+        throw new Error("Invalid search response");
+    }
+    return result;
+}
+
+// При date desc записи без даты идут после всех датированных фильмов.
+async function loadUndatedPage(start, signal) {
+    const url = buildMoviesUrl(1);
+    const params = url.searchParams;
+    params.set("q", buildQuery() + " AND -date:[* TO *]");
+    if (datedCount === null) {
+        params.set("rows", 1);
+        const result = await fetchResults(url, signal);
+        signal.throwIfAborted();
+        datedCount = total - result.numFound;
+    }
+
+    const offset = start - datedCount;
+    if (offset < 0 || offset + pageSize > pageLimit) return null;
+
+    // Начало группы может оказаться в середине страницы.
+    const first = Math.floor(offset / pageSize) + 1;
+    const skip = offset % pageSize;
+    const pages = skip ? [first, first + 1] : [first];
+    const parts = await Promise.all(pages.map(number => {
+        const part = new URL(url);
+        part.searchParams.set("rows", pageSize);
+        part.searchParams.set("page", number);
+        return fetchResults(part, signal);
+    }));
+    if (parts.some(part => part.numFound + datedCount !== total)) return null;
+    const items = parts.flatMap(part => part.docs).slice(skip, skip + pageSize);
+    return items.length === Math.min(pageSize, total - start) ? items : null;
+}
+
 async function loadPage(number, signal) {
     const start = (number - 1) * pageSize;
     if (fullResults) return fullResults.slice(start, start + pageSize);
 
     const url = buildMoviesUrl(number);
-    const response = await fetch(url, { signal, cache: "no-store" });
-    if (!response.ok) throw new Error(response.status);
-    const data = await response.json();
-    signal.throwIfAborted();
-
-    const { docs, numFound } = data.response;
-    if (!Array.isArray(docs) || !Number.isInteger(numFound)) {
-        throw new Error("Invalid search response");
+    if (!url.searchParams.has("page") && sortSelect.value === "date desc") {
+        try {
+            const items = await loadUndatedPage(start, signal);
+            if (items) return items;
+        } catch (error) {
+            signal.throwIfAborted();
+            console.warn("Falling back to full search", error);
+        }
     }
+
+    const { docs, numFound } = await fetchResults(url, signal);
+    signal.throwIfAborted();
     total = numFound;
     if (url.searchParams.has("page")) return docs;
 
-    if (docs.length < total) throw new Error("Incomplete catalog");
-    fullResults = docs;
+    // Каталог мог вырасти после первого запроса.
+    if (docs.length >= total) fullResults = docs;
+    if (docs.length < Math.min(total, start + pageSize)) {
+        throw new Error("Incomplete page");
+    }
     return docs.slice(start, start + pageSize);
 }
 
@@ -136,7 +186,9 @@ async function showPage(number) {
     const order = sortSelect.value;
     pagination.hidden = true;
     retry.hidden = true;
-    results.textContent = "Загружаем фильмы…";
+    moviesContainer.replaceChildren();
+    results.textContent = `Загружаем страницу ${number}…`;
+    if (number !== page) results.scrollIntoView();
 
     try {
         const visible = await loadPage(number, signal);
@@ -146,19 +198,20 @@ async function showPage(number) {
         if (number > last) return showPage(last);
 
         const start = (number - 1) * pageSize;
-        if (number !== page) results.scrollIntoView();
+
         page = number;
         renderedUrl = buildMoviesUrl(1).href;
         renderMovies(visible);
         updatePagination();
         results.textContent = total
-            ? `Фильмы ${start + 1}–${start + visible.length} из ${total}`
+            ? `Страница ${number} · Фильмы ${start + 1}–${start + visible.length} из ${total}`
             : "Фильмы не найдены. Измените условия или сбросьте фильтры.";
     } catch (error) {
         if (signal.aborted) return;
         console.error(error);
         updatePagination();
-        results.textContent = "Не удалось загрузить фильмы.";
+        pageInput.value = number;
+        results.textContent = `Не удалось загрузить страницу ${number}.`;
         retry.hidden = false;
         retry.onclick = () => showPage(number);
     }
