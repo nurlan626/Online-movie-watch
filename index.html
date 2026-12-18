@@ -13,7 +13,7 @@
     </header>
 
     <main>
-        <fieldset class="filters" disabled>
+        <fieldset class="filters">
             <legend>Фильтры и сортировка</legend>
             <label>Название
                 <input id="search" type="search" placeholder="Найти фильм">
@@ -22,7 +22,11 @@
                 <select id="year"><option value="">Все годы</option></select>
             </label>
             <label>Качество
-                <select id="quality"><option value="">Любое</option></select>
+                <select id="quality"><option value="">Любое</option>
+                    <option>2160p</option>
+                    <option>1080p</option>
+                    <option>720p</option>
+                    <option>480p</option></select>
             </label>
             <label>Сортировка
                 <select id="sort">
@@ -36,7 +40,13 @@
             <button type="button">Сбросить</button>
         </fieldset>
         <p id="results" role="status">Загружаем фильмы…</p>
+        <button id="retry" hidden>Повторить</button>
         <div class="movies"></div>
+        <nav class="pagination" aria-label="Страницы каталога" hidden>
+            <button id="prev">Назад</button>
+            <span id="page"></span>
+            <button id="next">Далее</button>
+        </nav>
     </main>
 
     <script src="script.js"></script>
