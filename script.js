@@ -172,6 +172,7 @@ const pageStatus = document.querySelector("#page-status");
 
 function setPageLoading(number) {
     const loading = Boolean(number);
+    randomButton.disabled = loading || !moviesContainer.childElementCount;
     moviesContainer.classList.toggle("loading", loading);
     pagination.querySelectorAll("button, input").forEach(control => {
         control.disabled = loading;
@@ -249,7 +250,22 @@ filters.querySelector("button").addEventListener("click", resetFilters);
 previous.addEventListener("click", () => showPage(page - 1));
 next.addEventListener("click", () => showPage(page + 1));
 
+const randomButton = document.querySelector("#random");
+const densityButton = document.querySelector("#density");
+
+densityButton.addEventListener("click", () => {
+    const compact = moviesContainer.classList.toggle("compact");
+    densityButton.setAttribute("aria-pressed", String(compact));
+});
+
+randomButton.addEventListener("click", () => {
+    const cards = moviesContainer.children;
+    const index = Math.floor(Math.random() * cards.length);
+    cards[index]?.click();
+});
+
 function renderMovies(movies) {
+    randomButton.disabled = movies.length === 0;
     moviesContainer.innerHTML = "";
 
     movies.forEach(movie => {
@@ -258,12 +274,15 @@ function renderMovies(movies) {
         card.href = `pages/movie/index.html?id=${encodeURIComponent(movie.identifier)}`;
 
         const image = document.createElement("img");
+        image.addEventListener("error", () => image.remove());
         image.src = `https://archive.org/services/img/${movie.identifier}`;
         image.alt = "";
         image.loading = "lazy";
 
         const title = document.createElement("h2");
-        title.textContent = movie.title || movie.identifier;
+        const name = movie.title || movie.identifier;
+        title.textContent = name;
+        card.title = name;
 
         const year = document.createElement("p");
         year.textContent = [movie.year, getQuality(movie)].filter(Boolean).join(" · ");
@@ -271,7 +290,7 @@ function renderMovies(movies) {
         const label = document.createElement("span");
         label.textContent = "Смотреть фильм";
 
-        card.append(image, title, year, label);
+        card.append(image, year, title, label);
 
         moviesContainer.appendChild(card);
     });

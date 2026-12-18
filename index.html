@@ -6,18 +6,35 @@
     <title>Online Cinema</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-
+<body class="catalog">
     <header>
-        <h1>Online Cinema</h1>
-    </header>
-
-    <main>
-        <fieldset class="filters">
-            <legend>Фильтры и сортировка</legend>
-            <label>Название
-                <input id="search" type="search" placeholder="Найти фильм">
+        <div class="toolbar">
+            <a class="brand" href="index.html">
+                <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="2" y="2" width="36" height="36" rx="12" fill="#ff4057"/>
+                    <path d="M16 11 30 20 16 29Z" fill="white"/>
+                    <path d="M11 13V27" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Online<span>Cinema</span>
+            </a>
+            <label class="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input id="search" type="search" aria-label="Поиск по названию" placeholder="Найти фильм">
             </label>
+            <button id="random" disabled title="Выбрать фильм с этой страницы">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-8h7m-3-3 3 3-3 3"/></svg>
+                Случайный фильм
+            </button>
+        </div>
+    </header>
+    <main>
+        <div class="heading">
+            <h1>Каталог фильмов</h1>
+            <button id="density" aria-pressed="false" aria-label="Компактная сетка" title="Компактная сетка">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+            </button>
+        </div>
+        <fieldset class="filters" aria-label="Фильтры и сортировка">
             <label>Год
                 <select id="year"><option value="">Все годы</option></select>
             </label>
@@ -56,7 +73,7 @@
                     <option value="downloads desc">Больше скачиваний</option>
                 </select>
             </label>
-            <button type="button">Сбросить</button>
+            <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Сбросить</button>
         </fieldset>
         <p id="results" role="status">Загружаем фильмы…</p>
         <button id="retry" hidden>Повторить</button>
