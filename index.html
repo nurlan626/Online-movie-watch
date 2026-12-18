@@ -21,6 +21,25 @@
             <label>Год
                 <select id="year"><option value="">Все годы</option></select>
             </label>
+            <label>Жанр
+                <select id="genre">
+                    <option value="">Все жанры</option>
+                    <option value="Action">Боевик</option>
+                    <option value="Western">Вестерн</option>
+                    <option value="Mystery">Детектив</option>
+                    <option value="Documentary">Документальный</option>
+                    <option value="Drama">Драма</option>
+                    <option value="Comedy">Комедия</option>
+                    <option value="Crime">Криминал</option>
+                    <option value="Romance">Мелодрама</option>
+                    <option value="Animation">Мультфильм</option>
+                    <option value="Adventure">Приключения</option>
+                    <option value="Thriller">Триллер</option>
+                    <option value="Horror">Ужасы</option>
+                    <option value="Science Fiction">Фантастика</option>
+                    <option value="Fantasy">Фэнтези</option>
+                </select>
+            </label>
             <label>Качество
                 <select id="quality"><option value="">Любое</option>
                     <option>2160p</option>
@@ -44,7 +63,12 @@
         <div class="movies"></div>
         <nav class="pagination" aria-label="Страницы каталога" hidden>
             <button id="prev">Назад</button>
-            <span id="page"></span>
+            <form id="jump">
+                <label for="page">Страница</label>
+                <input id="page" type="number" min="1" required inputmode="numeric">
+                <span id="page-count"></span>
+                <button>Перейти</button>
+            </form>
             <button id="next">Далее</button>
         </nav>
     </main>

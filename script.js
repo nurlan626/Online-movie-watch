@@ -1,5 +1,5 @@
 const query = "mediatype:movies AND collection:feature_films";
-const API_URL = "https://archive.org/services/search/v1/scrape";
+const API_URL = "https://archive.org/advancedsearch.php";
 const pageSize = 20;
 
 const moviesContainer = document.querySelector(".movies");
@@ -17,10 +17,14 @@ const previous = document.querySelector("#prev");
 const next = document.querySelector("#next");
 const retry = document.querySelector("#retry");
 let page = 1;
-let movies = [];
-let cursor = "";
+let renderedUrl = "";
+
 let total = 0;
-let batchSize = 100;
+const genreSelect = document.querySelector("#genre");
+const jump = document.querySelector("#jump");
+const pageInput = document.querySelector("#page");
+const pageLimit = 10000;
+let fullResults = null;
 
 for (let year = new Date().getFullYear(); year >= 1888; year--) {
     yearSelect.add(new Option(year, year));
@@ -42,39 +46,46 @@ function buildQuery() {
     const title = buildTitleFilter(search.value);
     if (title) conditions.push(title);
     if (yearSelect.value) conditions.push(`year:${yearSelect.value}`);
+    if (genreSelect.value) conditions.push(`subject:"${genreSelect.value}"`);
     if (qualitySelect.value) conditions.push(`identifier:*${qualitySelect.value}*`);
     return conditions.join(" AND ");
 }
 
-function buildMoviesUrl() {
+function buildMoviesUrl(number) {
     const url = new URL(API_URL);
-    url.searchParams.set("q", buildQuery());
-    url.searchParams.set("sorts", sortSelect.value);
-    url.searchParams.set("fields", "identifier,title,year");
-    url.searchParams.set("count", batchSize);
-    if (cursor) url.searchParams.set("cursor", cursor);
+    const params = url.searchParams;
+    params.set("q", buildQuery());
+    params.set("output", "json");
+    params.append("sort[]", sortSelect.value);
+    params.append("sort[]", "identifier asc");
+    for (const field of ["identifier", "title", "year"]) {
+        params.append("fl[]", field);
+    }
+
+    // Internet Archive ограничивает запросы с page первыми 10 000 записями.
+    if (number * pageSize <= pageLimit) {
+        params.set("rows", pageSize);
+        params.set("page", number);
+    } else {
+        params.set("rows", total);
+    }
     return url;
 }
 
 function resetFilters() {
     search.value = "";
-    yearSelect.value = "";
-    qualitySelect.value = "";
-    sortSelect.selectedIndex = 0;
+    filters.querySelectorAll("select").forEach(select => select.selectedIndex = 0);
     reloadCatalog();
 }
 
 function reloadCatalog() {
     clearTimeout(searchTimer);
-    activeRequest?.abort();
-    movies = [];
-    cursor = "";
+    fullResults = null;
     total = 0;
-    batchSize = 100;
     page = 1;
     pagination.hidden = true;
     moviesContainer.replaceChildren();
-    showPage(1);
+    return showPage(1);
 }
 
 function scheduleSearch() {
@@ -85,45 +96,59 @@ function scheduleSearch() {
     searchTimer = setTimeout(reloadCatalog, 350);
 }
 
-async function loadBatch(signal) {
-    const response = await fetch(buildMoviesUrl(), { signal });
+async function loadPage(number, signal) {
+    const start = (number - 1) * pageSize;
+    if (fullResults) return fullResults.slice(start, start + pageSize);
+
+    const url = buildMoviesUrl(number);
+    const response = await fetch(url, { signal, cache: "no-store" });
     if (!response.ok) throw new Error(response.status);
     const data = await response.json();
     signal.throwIfAborted();
 
-    if (!Array.isArray(data.items) || (cursor && data.cursor === cursor)) {
-        throw new Error("Invalid or repeated batch");
+    const { docs, numFound } = data.response;
+    if (!Array.isArray(docs) || !Number.isInteger(numFound)) {
+        throw new Error("Invalid search response");
     }
+    total = numFound;
+    if (url.searchParams.has("page")) return docs;
 
-    movies.push(...data.items);
-    cursor = data.cursor || "";
-    total = data.total;
-    // При одинаковом count сервис иногда повторяет предыдущую порцию.
-    batchSize += pageSize;
+    if (docs.length < total) throw new Error("Incomplete catalog");
+    fullResults = docs;
+    return docs.slice(start, start + pageSize);
 }
 
 function updatePagination() {
     const pages = Math.ceil(total / pageSize);
     pagination.hidden = pages <= 1;
-    previous.disabled = page === 1;
-    next.disabled = page >= pages || (page * pageSize >= movies.length && !cursor);
-    document.querySelector("#page").textContent = `Страница ${page} из ${pages}`;
+    previous.disabled = page <= 1;
+    next.disabled = page >= pages;
+    pageInput.max = pages;
+    pageInput.value = page;
+    document.querySelector("#page-count").textContent = `из ${pages}`;
 }
 
 async function showPage(number) {
-    const start = (number - 1) * pageSize;
+    activeRequest?.abort();
     activeRequest = new AbortController();
     const { signal } = activeRequest;
-    previous.disabled = next.disabled = true;
+    const requestQuery = buildQuery();
+    const order = sortSelect.value;
+    pagination.hidden = true;
     retry.hidden = true;
     results.textContent = "Загружаем фильмы…";
 
     try {
-        if (start >= movies.length) await loadBatch(signal);
+        const visible = await loadPage(number, signal);
         if (signal.aborted) return;
-        const visible = movies.slice(start, start + pageSize);
+        if (requestQuery !== buildQuery() || order !== sortSelect.value) return reloadCatalog();
+        const last = Math.max(1, Math.ceil(total / pageSize));
+        if (number > last) return showPage(last);
+
+        const start = (number - 1) * pageSize;
         if (number !== page) results.scrollIntoView();
         page = number;
+        renderedUrl = buildMoviesUrl(1).href;
         renderMovies(visible);
         updatePagination();
         results.textContent = total
@@ -139,10 +164,19 @@ async function showPage(number) {
     }
 }
 
+jump.addEventListener("submit", event => {
+    event.preventDefault();
+    if (pageInput.checkValidity()) showPage(pageInput.valueAsNumber);
+});
+
 search.addEventListener("input", scheduleSearch);
-yearSelect.addEventListener("change", reloadCatalog);
-qualitySelect.addEventListener("change", reloadCatalog);
-sortSelect.addEventListener("change", reloadCatalog);
+filters.querySelectorAll("select").forEach(select => {
+    select.addEventListener("input", reloadCatalog);
+});
+window.addEventListener("pageshow", event => {
+    if (event.persisted && renderedUrl !== buildMoviesUrl(1).href) reloadCatalog();
+});
+
 filters.querySelector("button").addEventListener("click", resetFilters);
 previous.addEventListener("click", () => showPage(page - 1));
 next.addEventListener("click", () => showPage(page + 1));

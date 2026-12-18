@@ -157,3 +157,28 @@ main {
     color: #aaa;
     cursor: default;
 }
+
+.pagination, #jump {
+    flex-wrap: wrap;
+}
+
+#jump {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+#page {
+    width: 90px;
+    background: #252525;
+    color: white;
+    border: 1px solid #666;
+    border-radius: 6px;
+    font: inherit;
+    padding: 11px 8px;
+}
+
+@media (max-width: 640px) {
+    #jump { order: -1; width: 100%; }
+}
