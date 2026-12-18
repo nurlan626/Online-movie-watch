@@ -32,6 +32,13 @@ async function loadMovie() {
         document.querySelector("#date").textContent = movie.date || movie.year || "";
         document.querySelector("#description").textContent = plainText(movie.description);
         document.querySelector("article").hidden = false;
+        const favorite = createFavoriteButton({
+            identifier: id,
+            title: movie.title,
+            year: movie.year || movie.date?.slice(0, 4)
+        }, true);
+        document.querySelector("#date").after(favorite);
+        refreshFavorites();
         message.hidden = true;
     } catch (error) {
         console.error(error);

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Избранное | Online Cinema</title>
+    <link rel="stylesheet" href="../../style.css">
+</head>
+<body class="catalog">
+    <header>
+        <div class="toolbar">
+            <a class="brand" href="../../index.html">
+                <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="2" y="2" width="36" height="36" rx="12" fill="#ff4057"/>
+                    <path d="M16 11 30 20 16 29Z" fill="white"/>
+                    <path d="M11 13V27" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Online<span>Cinema</span>
+            </a>
+            <a class="favorites-link" href="../../index.html">← Все фильмы</a>
+        </div>
+    </header>
+    <main>
+        <div class="heading"><h1>Избранное</h1></div>
+        <p id="empty" hidden>Здесь пока нет фильмов. Нажмите на сердечко в каталоге, чтобы добавить фильм.</p>
+        <div class="movies" id="favorites"></div>
+    </main>
+    <script src="../../favorites.js"></script>
+    <script src="../../movie-card.js"></script>
+</body>
+</html>

@@ -31,11 +31,6 @@ for (let year = new Date().getFullYear(); year >= 1888; year--) {
     yearSelect.add(new Option(year, year));
 }
 
-function getQuality(movie) {
-    // В нашем каталоге качество указано в идентификаторе фильма.
-    return movie.identifier.match(/\b\d{3,4}p\b/i)?.[0].toLowerCase() || "";
-}
-
 function buildTitleFilter(text) {
     // Передаём только слова, чтобы ввод не менял синтаксис запроса.
     const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
@@ -259,41 +254,15 @@ densityButton.addEventListener("click", () => {
 });
 
 randomButton.addEventListener("click", () => {
-    const cards = moviesContainer.children;
+    const cards = moviesContainer.querySelectorAll(".movie a");
     const index = Math.floor(Math.random() * cards.length);
     cards[index]?.click();
 });
 
 function renderMovies(movies) {
     randomButton.disabled = movies.length === 0;
-    moviesContainer.innerHTML = "";
-
-    movies.forEach(movie => {
-        const card = document.createElement("a");
-        card.classList.add("movie");
-        card.href = `pages/movie/index.html?id=${encodeURIComponent(movie.identifier)}`;
-
-        const image = document.createElement("img");
-        image.addEventListener("error", () => image.remove());
-        image.src = `https://archive.org/services/img/${movie.identifier}`;
-        image.alt = "";
-        image.loading = "lazy";
-
-        const title = document.createElement("h2");
-        const name = movie.title || movie.identifier;
-        title.textContent = name;
-        card.title = name;
-
-        const year = document.createElement("p");
-        year.textContent = [movie.year, getQuality(movie)].filter(Boolean).join(" · ");
-
-        const label = document.createElement("span");
-        label.textContent = "Смотреть фильм";
-
-        card.append(image, year, title, label);
-
-        moviesContainer.appendChild(card);
-    });
+    moviesContainer.replaceChildren(...movies.map(createMovieCard));
+    refreshFavorites();
 }
 
 reloadCatalog();

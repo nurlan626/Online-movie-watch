@@ -292,12 +292,12 @@ main {
         margin: 0;
         transition: height .25s, opacity .25s, margin .25s;
     }
-    .movie:is(:hover, :focus-visible) {
+    .movie:is(:hover, :focus-within) {
         z-index: 3;
         transform: scale(1.2);
         box-shadow: 0 24px 60px #000c, 0 0 0 2px #ff6579;
     }
-    .movie:is(:hover, :focus-visible) span {
+    .movie:is(:hover, :focus-within) span {
         height: 38px;
         margin-top: 12px;
         opacity: 1;
@@ -328,11 +328,58 @@ main {
     .movie span::before { width: 18px; height: 18px; }
     .compact .movie span { display: none; }
     .compact .movie h2 { font-size: 13px; }
-    .movie:is(:hover, :focus-visible) { transform: scale(1.1); }
+    .movie:is(:hover, :focus-within) { transform: scale(1.1); }
 }
 @media (max-width: 380px) {
     #random { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
     .catalog *, .movie span { transition: none; }
+}
+
+.favorites-link {
+    color: #ff8190;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.favorites-link:hover { color: white; }
+.movie > a { position: absolute; inset: 0; }
+
+.catalog .movie .favorite {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 50%;
+    background: #101015df;
+    font: 24px/1 "Segoe UI Symbol", sans-serif;
+}
+
+.catalog .movie .favorite:is(:hover, [aria-pressed="true"]) {
+    color: #ff536a;
+    border-color: #ff536a;
+}
+
+.favorite.full {
+    margin-top: 16px;
+    padding: 12px 18px;
+    background: #d51f40;
+    color: white;
+    font: inherit;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.favorite.full[aria-pressed="true"] { background: #43333e; }
+
+@media (max-width: 700px) {
+    .catalog .movie .favorite { top: 5px; right: 5px; width: 32px; height: 32px; }
+    .movie p { max-width: calc(100% - 48px); }
+    .favorites-link { font-size: 14px; }
+    #random { width: 100%; }
 }
