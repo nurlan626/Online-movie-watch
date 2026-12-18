@@ -13,7 +13,7 @@ const movieIds = [
 
 const query = `identifier:(${movieIds.join(" OR ")})`;
 
-const API_URL = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(query)}&fl[]=identifier&fl[]=title&fl[]=year&fl[]=date&fl[]=downloads&rows=${movieIds.length}&output=json`;
+const API_URL = "https://archive.org/advancedsearch.php";
 
 const moviesContainer = document.querySelector(".movies");
 
@@ -23,7 +23,9 @@ const yearSelect = document.querySelector("#year");
 const qualitySelect = document.querySelector("#quality");
 const sortSelect = document.querySelector("#sort");
 const results = document.querySelector("#results");
-let allMovies = [];
+let activeRequest;
+let searchTimer;
+let catalogSize;
 
 function getQuality(movie) {
     // В нашем каталоге качество указано в идентификаторе фильма.
@@ -36,88 +38,85 @@ function fillOptions(select, values) {
     options.forEach(value => select.add(new Option(value, value)));
 }
 
-function filterByTitle(movies, text) {
-    const query = text.trim().toLowerCase();
-    return movies.filter(movie => movie.title.toLowerCase().includes(query));
+function buildTitleFilter(text) {
+    // Передаём только слова, чтобы ввод не менял синтаксис запроса.
+    const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+    return words.map(word => `title:*${word}*`).join(" AND ");
 }
 
-function filterByYear(movies, year) {
-    if (!year) return movies;
-    return movies.filter(movie => String(movie.year) === year);
+function buildQuery() {
+    const conditions = [query];
+    const title = buildTitleFilter(search.value);
+    if (title) conditions.push(title);
+    if (yearSelect.value) conditions.push(`year:${yearSelect.value}`);
+    if (qualitySelect.value) conditions.push(`identifier:*${qualitySelect.value}*`);
+    return conditions.join(" AND ");
 }
 
-function filterByQuality(movies, quality) {
-    if (!quality) return movies;
-    return movies.filter(movie => movie.quality === quality);
-}
-
-function compareTitles(a, b) {
-    return a.title.localeCompare(b.title, "ru", { ignorePunctuation: true, sensitivity: "base" });
-}
-
-function sortMovies(movies, order) {
-    const sorted = [...movies];
-    switch (order) {
-        case "az":
-            return sorted.sort(compareTitles);
-        case "za":
-            return sorted.sort((a, b) => compareTitles(b, a));
-        case "downloads":
-            return sorted.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
-        case "old":
-            return sorted.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-        default:
-            return sorted.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+function buildMoviesUrl() {
+    const url = new URL(API_URL);
+    url.searchParams.set("q", buildQuery());
+    url.searchParams.set("sort[]", sortSelect.value);
+    url.searchParams.set("rows", movieIds.length);
+    url.searchParams.set("output", "json");
+    for (const field of ["identifier", "title", "year"]) {
+        url.searchParams.append("fl[]", field);
     }
-}
-
-function updateCatalog() {
-    let movies = filterByTitle(allMovies, search.value);
-    movies = filterByYear(movies, yearSelect.value);
-    movies = filterByQuality(movies, qualitySelect.value);
-    movies = sortMovies(movies, sortSelect.value);
-
-    results.textContent = movies.length
-        ? `Показано фильмов: ${movies.length} из ${allMovies.length}`
-        : "Фильмы не найдены. Измените условия или сбросьте фильтры.";
-    renderMovies(movies);
+    return url;
 }
 
 function resetFilters() {
     search.value = "";
     yearSelect.value = "";
     qualitySelect.value = "";
-    sortSelect.value = "new";
-    updateCatalog();
+    sortSelect.selectedIndex = 0;
+    getMovies();
 }
 
-filters.addEventListener("input", updateCatalog);
+function scheduleSearch() {
+    activeRequest?.abort();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(getMovies, 350);
+}
+
+search.addEventListener("input", scheduleSearch);
+yearSelect.addEventListener("change", getMovies);
+qualitySelect.addEventListener("change", getMovies);
+sortSelect.addEventListener("change", getMovies);
 filters.querySelector("button").addEventListener("click", resetFilters);
 
 async function getMovies() {
-    try {
-        const response = await fetch(API_URL);
+    clearTimeout(searchTimer);
+    activeRequest?.abort();
+    activeRequest = new AbortController();
+    const { signal } = activeRequest;
+    results.textContent = "Загружаем фильмы…";
 
-        if (!response.ok) {
-            throw new Error("Server error");
-        }
+    try {
+        const response = await fetch(buildMoviesUrl(), { signal });
+        if (!response.ok) throw new Error(response.status);
 
         const data = await response.json();
+        if (signal.aborted) return;
+        const { docs, numFound } = data.response;
 
-        allMovies = data.response.docs.map(movie => ({
-            ...movie,
-            quality: getQuality(movie)
-        }));
+        // Списки вариантов заполняем только при первой загрузке всего каталога.
+        if (catalogSize === undefined) {
+            fillOptions(yearSelect, docs.map(movie => movie.year));
+            fillOptions(qualitySelect, docs.map(getQuality));
+            catalogSize = numFound;
+            filters.disabled = false;
+        }
 
-        fillOptions(yearSelect, allMovies.map(movie => movie.year));
-        fillOptions(qualitySelect, allMovies.map(movie => movie.quality));
-        filters.disabled = false;
-        updateCatalog();
-
+        renderMovies(docs);
+        results.textContent = numFound
+            ? `Показано фильмов: ${numFound} из ${catalogSize}`
+            : "Фильмы не найдены. Измените условия или сбросьте фильтры.";
     } catch (error) {
+        if (signal.aborted) return;
         console.error(error);
-
-        results.textContent = "Не удалось загрузить фильмы";
+        moviesContainer.replaceChildren();
+        results.textContent = "Не удалось загрузить фильмы. Попробуйте ещё раз.";
     }
 }
 
@@ -137,7 +136,7 @@ function renderMovies(movies) {
         title.textContent = movie.title;
 
         const year = document.createElement("p");
-        year.textContent = [movie.year, movie.quality].filter(Boolean).join(" · ");
+        year.textContent = [movie.year, getQuality(movie)].filter(Boolean).join(" · ");
 
         const label = document.createElement("span");
         label.textContent = "Смотреть фильм";
