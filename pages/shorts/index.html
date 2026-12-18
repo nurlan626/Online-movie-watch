@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shorts | Online Cinema</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <a href="../../index.html">← Каталог</a>
+        <h1><span>▶</span> Shorts</h1>
+        <output id="counter"></output>
+    </header>
+    <main id="feed" aria-label="Трейлеры фильмов" tabindex="0"></main>
+    <nav aria-label="Управление лентой">
+        <button id="prev" aria-label="Предыдущий трейлер">↑</button>
+        <span>Листайте вниз</span>
+        <button id="next" aria-label="Следующий трейлер">↓</button>
+    </nav>
+    <template id="slide">
+        <article>
+            <div class="frame">
+                <video muted controls playsinline preload="none"></video>
+                <p role="status"></p>
+                <h2></h2>
+                <a target="_blank" rel="noopener">Трейлер на Internet Archive ↗</a>
+            </div>
+        </article>
+    </template>
+    <script src="script.js"></script>
+</body>
+</html>

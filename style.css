@@ -383,3 +383,19 @@ main {
     .favorites-link { font-size: 14px; }
     #random { width: 100%; }
 }
+
+.shorts-link {
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.shorts-link:hover { color: #ff8190; }
+
+@media (max-width: 1050px) {
+    .catalog .toolbar { flex-wrap: wrap; gap: 12px; padding-block: 14px; }
+    .catalog .search { order: 1; width: 100%; }
+}
+@media (max-width: 470px) {
+    .catalog .toolbar:has(.shorts-link) .brand { width: 100%; justify-content: center; }
+}

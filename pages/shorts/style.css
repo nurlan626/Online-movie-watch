@@ -1,0 +1,58 @@
+* { box-sizing: border-box; margin: 0; }
+body {
+    height: 100vh;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: radial-gradient(ellipse at top, #321521, transparent 70%), #0c0c11;
+    color: white;
+    font: 16px "Segoe UI", sans-serif;
+}
+header, nav { display: flex; align-items: center; }
+header { justify-content: space-between; padding: 14px 5%; border-bottom: 1px solid #ffffff20; }
+h1 { font-size: 23px; }
+h1 span, a:hover { color: #ff536a; }
+a { color: inherit; text-decoration: none; }
+output { min-width: 80px; text-align: right; }
+main { overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; }
+article {
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: grid;
+    place-items: center;
+    padding: 0 3vw;
+}
+.frame { width: min(94vw, 1100px, 123dvh); }
+video {
+    width: 100%;
+    display: block;
+    aspect-ratio: 16/9;
+    max-height: calc(100dvh - 260px);
+    object-fit: contain;
+    background: black;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px #0007;
+}
+h2 { font-size: clamp(20px, 3vw, 32px); margin: 14px 0 5px; }
+.frame a, nav, output { color: #c6c1cb; font-size: 14px; }
+p:not(:empty) { margin-top: 6px; color: #ffaaba; }
+nav { justify-content: center; gap: 18px; padding: 10px 0 16px; }
+button {
+    border: 1px solid #ffffff30;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    font-size: 24px;
+    color: white;
+    background: #23232c;
+    cursor: pointer;
+}
+button:enabled:hover { background: #d51f40; }
+button:disabled { opacity: .35; cursor: default; }
+@media (max-height: 540px) {
+    header, nav { padding-block: 3px; }
+    button { height: 34px; width: 34px; }
+    video { max-height: calc(100dvh - 170px); }
+    h2 { margin: 3px 0; font-size: 16px; }
+}
